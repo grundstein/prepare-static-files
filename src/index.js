@@ -1,15 +1,14 @@
-import log from '@magic/log'
 import fs from '@magic/fs'
+import log from '@magic/log'
 import is from '@magic/types'
 
-import { isImage, isLossLess, isVideoSource, isCompressible, isPly } from './lib.js'
-
-import { optimizeImage } from './optimizeImage.js'
 import { compress } from '../src/compress.js'
 import { audio } from './audio.js'
-import { video } from './video.js'
 import { etags } from './etags.js'
+import { isImage, isLossLess, isVideoSource, isCompressible, isPly } from './lib.js'
+import { optimizeImage } from './optimizeImage.js'
 import { ply } from './ply.js'
+import { video } from './video.js'
 
 const handleFiles = args => {
   const { noOptimizeImages, noAudio, noCompress, noPly, noVideo } = args

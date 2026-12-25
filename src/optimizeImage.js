@@ -1,9 +1,9 @@
 import path from 'path'
 
-import is from '@magic/types'
-import log from '@magic/log'
-
 import fs from '@magic/fs'
+import log from '@magic/log'
+import is from '@magic/types'
+
 import sharp from 'sharp'
 
 const jpegOptions = {

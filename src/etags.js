@@ -1,8 +1,8 @@
 import crypto from 'crypto'
 import path from 'path'
 
-import is from '@magic/types'
 import fs from '@magic/fs'
+import is from '@magic/types'
 
 export const etags = async dirs => {
   if (is.string(dirs)) {

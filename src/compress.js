@@ -1,5 +1,5 @@
-import log from '@magic/log'
 import fs from '@magic/fs'
+import log from '@magic/log'
 
 import zopfli from 'node-zopfli-es'
 
