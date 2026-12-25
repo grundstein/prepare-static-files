@@ -74,4 +74,6 @@ prepare-static-files --help
 
 const { args } = cli(cliArgs)
 
-run(args)
+// top-level await: importing this module runs the pipeline and resolves when
+// it is done (rejections surface as import errors instead of unhandled ones)
+await run(args)
