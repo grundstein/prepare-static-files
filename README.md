@@ -141,4 +141,6 @@ update dependencies
 
 ##### v0.0.18 - unreleased
 
-...
+- update dependencies
+- fix lint errors
+- add more tests
