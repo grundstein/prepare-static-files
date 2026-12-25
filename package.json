@@ -38,7 +38,8 @@
     "rebuild": "npm run cleanup && src/bin.js --dir docs",
     "format": "f -w",
     "cleanup": "rm -f docs/*.webp docs/*.webm docs/*.gz docs/*.ogg docs/sample1.mp4 docs/*.mp3",
-    "test": "t"
+    "test": "t",
+    "lint": "lint"
   },
   "dependencies": {
     "@magic/cli": "0.0.57",
@@ -53,7 +54,8 @@
   },
   "devDependencies": {
     "@grundstein/gss": "0.0.14",
-    "@magic/format": "0.0.87",
+    "@magic/format": "0.0.88",
+    "@magic/lint": "0.0.11",
     "@magic/test": "0.3.72"
   },
   "allowScripts": {
