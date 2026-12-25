@@ -135,11 +135,15 @@ update dependencies
 
 ##### v0.0.17
 
+- never released
+
+##### v0.0.18
+
 - optimizeImages: only overwrite webp files if sharp produces a smaller binary
 - audio and video conversion is reproducible.
 - update dependencies
 
-##### v0.0.18 - unreleased
+##### v0.0.19
 
 - update dependencies
 - fix lint errors
