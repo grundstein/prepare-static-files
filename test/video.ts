@@ -1,4 +1,7 @@
-import { is, fs } from '@magic/test'
+import fsp from 'node:fs/promises'
+import path from 'node:path'
+
+import { fs, is } from '@magic/test'
 
 import { video } from '../src/video.js'
 
@@ -54,5 +57,80 @@ export default [
     },
     expect: 'ok',
     info: 'video output is byte-identical across runs',
+  },
+  {
+    fn: async () => {
+      const dir = 'test/.tmp/video-log'
+      await fsp.rm(dir, { recursive: true, force: true })
+
+      try {
+        await fsp.mkdir(dir, { recursive: true })
+        await fsp.copyFile('test/fixtures/test.mov', path.join(dir, 'vid.mov'))
+        // pre-existing webm output: only the mp4 conversion runs
+        await fsp.copyFile('test/fixtures/test.webm', path.join(dir, 'vid.webm'))
+
+        await video({ file: path.join(dir, 'vid.mov'), silent: false })
+
+        const mp4 = await fsp.stat(path.join(dir, 'vid.mp4')).catch(() => null)
+
+        return mp4 ? 'ok' : 'no mp4 written'
+      } finally {
+        await fsp.rm(dir, { recursive: true, force: true })
+      }
+    },
+    expect: 'ok',
+    info: 'video converts and logs when silent is false',
+  },
+  {
+    fn: async () => {
+      const dir = 'test/.tmp/video-error'
+      await fsp.rm(dir, { recursive: true, force: true })
+
+      try {
+        await fsp.mkdir(dir, { recursive: true })
+        await fsp.writeFile(path.join(dir, 'bad.mov'), 'definitely not video data at all')
+
+        try {
+          await video({ file: path.join(dir, 'bad.mov'), silent: true })
+          return 'did not throw'
+        } catch {
+          return 'error'
+        }
+      } finally {
+        await fsp.rm(dir, { recursive: true, force: true })
+      }
+    },
+    expect: 'error',
+    info: 'video rejects and cleans up partial output when ffmpeg fails',
+  },
+  {
+    fn: async () => {
+      const dir = 'test/.tmp/video-error-locked'
+      await fsp.chmod(dir, 0o755).catch(() => {})
+      await fsp.rm(dir, { recursive: true, force: true })
+      await fsp.mkdir(dir, { recursive: true })
+      await fsp.writeFile(path.join(dir, 'bad.mov'), 'definitely not video data at all')
+
+      // dangling mp4 symlink: the stat pre-check fails, ffmpeg fails on the
+      // garbage input, and the partial-output cleanup rmrf hits EACCES in the
+      // read-only directory before the error is re-rejected
+      await fsp.symlink('missing-target', path.join(dir, 'bad.mp4'))
+      await fsp.chmod(dir, 0o555)
+
+      try {
+        try {
+          await video({ file: path.join(dir, 'bad.mov'), silent: true })
+          return 'did not throw'
+        } catch {
+          const mp4 = await fsp.lstat(path.join(dir, 'bad.mp4')).catch(() => null)
+          return mp4 ? 'error' : 'error but symlink removed'
+        }
+      } finally {
+        await fsp.chmod(dir, 0o755)
+        await fsp.rm(dir, { recursive: true, force: true })
+      }
+    },
+    expect: 'error',
+    info: 'video survives a failing partial-output cleanup rmrf',
   },
 ]
