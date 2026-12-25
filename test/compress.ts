@@ -1,4 +1,4 @@
-import { is, fs } from '@magic/test'
+import { is } from '@magic/test'
 
 import { compress } from '../src/compress.js'
 

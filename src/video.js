@@ -20,24 +20,25 @@ import ffmpeg from 'fluent-ffmpeg'
 // - -threads 1 pins the encoder thread count. ffmpeg defaults to one thread
 //   per core, and libx264/libvpx produce different bytes for different thread
 //   counts, so auto threading would vary output with the machine's core count.
-const convertFile = ({ file, force, silent, codec, ext }) =>
-  new Promise(async (resolve, reject) => {
-    const origExt = path.extname(file)
-    const newFileName = file.replace(origExt, ext)
-    const name = path.join(process.cwd(), newFileName)
+const convertFile = async ({ file, force, silent, codec, ext }) => {
+  const origExt = path.extname(file)
+  const newFileName = file.replace(origExt, ext)
+  const name = path.join(process.cwd(), newFileName)
 
-    if (!force) {
-      try {
-        await fs.stat(name)
-        resolve(false)
-        return
-      } catch (e) {}
+  if (!force) {
+    try {
+      await fs.stat(name)
+      return false
+    } catch {
+      // target does not exist yet, continue with the conversion
     }
+  }
 
-    if (!silent) {
-      log.info('Converting', file)
-    }
+  if (!silent) {
+    log.info('Converting', file)
+  }
 
+  return new Promise((resolve, reject) => {
     ffmpeg(file)
       .addOutput(name)
       .videoCodec(codec)
@@ -54,11 +55,14 @@ const convertFile = ({ file, force, silent, codec, ext }) =>
         // ffmpeg may have created a partial or empty file before failing
         try {
           await fs.rmrf(name)
-        } catch (e) {}
+        } catch {
+          // ignore cleanup errors, still reject with the ffmpeg error
+        }
         reject(err)
       })
       .run()
   })
+}
 
 export const video = async ({ file, force, silent }) => {
   const mp4 = await convertFile({ file, force, codec: 'libx264', ext: '.mp4' })
